@@ -118,6 +118,9 @@ class MainActivity : Activity() {
             wm.addView(overlayView, params)
         }
 
+        // Тестовая рамка по всему экрану — чтобы проверить, что оверлей рисует
+        overlayView?.setTestMode(true)
+
         imageReader = ImageReader.newInstance(screenW, screenH, PixelFormat.RGBA_8888, 2)
         projection?.createVirtualDisplay(
             "s2v", screenW, screenH, screenDpi,
@@ -154,7 +157,7 @@ class MainActivity : Activity() {
         Imgproc.cvtColor(rgb, hsv, Imgproc.COLOR_RGB2HSV)
 
         val mask = Mat()
-        Core.inRange(hsv, Scalar(0.0, 140.0, 130.0), Scalar(10.0, 255.0, 255.0), mask)
+        Core.inRange(hsv, Scalar(0.0, 80.0, 80.0), Scalar(12.0, 255.0, 255.0), mask)
 
         val contours = ArrayList<org.opencv.core.MatOfPoint>()
         val hierarchy = Mat()
@@ -163,7 +166,7 @@ class MainActivity : Activity() {
         val boxes = ArrayList<Rect>()
         for (c in contours) {
             val r = Imgproc.boundingRect(c)
-            if (r.width in 18..160 && r.height in 35..260) {
+            if (r.width in 10..200 && r.height in 20..350) {
                 boxes.add(Rect(r.x, r.y, r.x + r.width, r.y + r.height))
             }
         }
@@ -192,6 +195,8 @@ class MainActivity : Activity() {
 
     class OverlayView(ctx: Context) : android.view.View(ctx) {
         private val boxes = ArrayList<Rect>()
+        private var testMode = false
+
         private val fill = Paint().apply {
             color = Color.argb(60, 255, 0, 0)
             style = Paint.Style.FILL
@@ -202,6 +207,11 @@ class MainActivity : Activity() {
             strokeWidth = 4f
         }
 
+        fun setTestMode(on: Boolean) {
+            testMode = on
+            invalidate()
+        }
+
         fun update(list: List<Rect>) {
             boxes.clear()
             boxes.addAll(list)
@@ -210,6 +220,9 @@ class MainActivity : Activity() {
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
+            if (testMode) {
+                canvas.drawRect(10f, 10f, width - 10f, height - 10f, stroke)
+            }
             for (r in boxes) {
                 canvas.drawRect(r.left.toFloat(), r.top.toFloat(), r.right.toFloat(), r.bottom.toFloat(), fill)
                 canvas.drawRect(r.left.toFloat(), r.top.toFloat(), r.right.toFloat(), r.bottom.toFloat(), stroke)
