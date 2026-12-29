@@ -164,7 +164,7 @@ class MainActivity : Activity() {
         for (c in contours) {
             val r = Imgproc.boundingRect(c)
             if (r.width in 18..160 && r.height in 35..260) {
-                boxes.add(r)
+                boxes.add(Rect(r.x, r.y, r.x + r.width, r.y + r.height))
             }
         }
 
